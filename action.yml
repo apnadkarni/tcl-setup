@@ -149,14 +149,14 @@ runs:
 
     - name: Cache Tcl build
       id: tcl-cache
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: ${{ env.TCLGA_TOP }}
         key: tcltk-${{ env.TCLGA_SUBDIR }}
 
     - name: Checkout Tcl
       if: steps.tcl-cache.outputs.cache-hit != 'true'
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         repository: tcltk/tcl
         ref: ${{ inputs.tcl-tag }}
@@ -164,7 +164,7 @@ runs:
 
     - name: Checkout Tk
       if: steps.tcl-cache.outputs.cache-hit != 'true' && inputs.tk-tag != 'notk'
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         repository: tcltk/tk
         ref: ${{ inputs.tk-tag }}
