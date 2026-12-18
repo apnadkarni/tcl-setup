@@ -38,7 +38,8 @@ Example:
 ```
 
 Invoking the action will result in a Tcl installation corresponding to the
-specified tag. Additionally, the following environment variables are set
+specified tag. On Windows, the action will also set up the compiler
+environment. Additionally, the following environment variables are set
 for use by the steps in the caller if needed.
 
 | Name | Description |
