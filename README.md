@@ -1,7 +1,4 @@
-# tcl-setup v2
-
-*Note: tcl-setup v2 is not compatible with version
-[v1](https://github.com/apnadkarni/tcl-setup/blob/v1/README.md).*
+# tcl-setup v3
 
 This action sets up an environment to build and test Tcl and Tk extensions
 against a specified build of Tcl and Tk. Commonly used in conjunction with the
