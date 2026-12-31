@@ -1,4 +1,4 @@
-# Action to setup a custom Tcl for building and testing Tcl packages
+# Action to setup Tcl for building and testing Tcl packages
 # See README.md
 
 name: 'Setup Tcl'
@@ -16,7 +16,7 @@ inputs:
     description: "Toolchain - msys2 or vc. Only used on Windows"
     required: false
   target-arch:
-    description: "Architecture - x86, x64 or arm64 for vc and mingw32 or mingw64 for msys2. Only used on Windows. arm64 requires an ARM64 runner"
+    description: "Architecture - x86, x64 or arm64 for vc and mingw64, ucrt64, clang64 or clangarm64 for msys2. Only used on Windows. arm64 and clangarm64 require an ARM64 runner"
     required: false
 
 runs:
@@ -49,10 +49,17 @@ runs:
         exit 1
 
     - name: Validate target-arch for msys2
-      if: runner.os == 'windows' && inputs.toolchain == 'msys2' && ! contains(fromJSON('["mingw32","mingw64"]'), inputs.target-arch)
+      if: runner.os == 'windows' && inputs.toolchain == 'msys2' && ! contains(fromJSON('["mingw64","ucrt64","clang64","clangarm64"]'), inputs.target-arch)
       shell: pwsh
       run: |
-        echo "::error::Invalid target-arch value (${{ inputs.target-arch }}.) Must be mingw32 or mingw64."
+        echo "::error::Invalid target-arch value (${{ inputs.target-arch }}.) Must be mingw64, ucrt64, clang64 or clangarm64."
+        exit 1
+
+    - name: Validate runner for clangarm64 builds
+      if: runner.os == 'windows' && inputs.toolchain == 'msys2' && inputs.target-arch == 'clangarm64' && runner.arch != 'ARM64'
+      shell: pwsh
+      run: |
+        echo "::error::target-arch clangarm64 requires an ARM64 runner such as windows-11-arm."
         exit 1
 
     # Locate Visual C++ compiler. Note msvc defaults to 64-bit
@@ -69,7 +76,7 @@ runs:
       uses: msys2/setup-msys2@v2
       with:
         msystem: ${{ inputs.target-arch }}
-        pacboy: "git: make: gcc:p"
+        pacboy: "git: make: ${{ startsWith(inputs.target-arch, 'clang') && 'gcc-compat:p llvm-tools:p' || 'gcc:p' }}"
         path-type: minimal
         release: true
         update: false
@@ -77,7 +84,7 @@ runs:
 
     - name: Verify toolchain
       if: runner.os == 'windows' && inputs.toolchain == 'msys2'
-      shell: bash
+      shell: msys2 {0}
       run: |
         gcc -v
         make -v
@@ -231,7 +238,7 @@ runs:
       run: |
         mkdir build
         cd build
-        ../configure --prefix=${{ env.TCLGA_INSTALL }} || (cat config.log && exit 1)
+        ../configure --prefix=${{ env.TCLGA_INSTALL }} ${{ inputs.target-arch == 'clangarm64' && '--enable-64bit=arm64' || '' }} || (cat config.log && exit 1)
         make -s
         make install
 
@@ -242,7 +249,7 @@ runs:
       run: |
         mkdir build
         cd build
-        ../configure --prefix=${{ env.TCLGA_INSTALL }} || (cat config.log && exit 1)
+        ../configure --prefix=${{ env.TCLGA_INSTALL }} ${{ inputs.target-arch == 'clangarm64' && '--enable-64bit=arm64' || '' }} || (cat config.log && exit 1)
         make -s
         make install
 
