@@ -15,7 +15,7 @@ Example:
 
 ```yaml
 - name: Setup Tcl
-  uses: apnadkarni/tcl-setup@v2
+  uses: apnadkarni/tcl-setup@v4
   with:
     # The Tcl repository GIT tag or branch identifying the Tcl version
     # against which the extension is to be built. Required.
@@ -31,9 +31,9 @@ Example:
     # or 'msys2' for MingW64. Required on Windows.
     toolchain: 'vc'
 
-    # The target architecture. Only used on Windows. Must be 'x64'
-    # or 'x86' if toolchain is 'vc' and 'mingw32' or 'mingw64' if
-    # toolchain is 'msys2'. Required on Windows.
+    # Architecture - x86, x64 or arm64 for vc and mingw64, ucrt64, clang64 or
+    # clangarm64 for msys2. Only used on Windows. arm64 and clangarm64 require an
+    # ARM64 runner
     target-arch: 'x64'
 ```
 
